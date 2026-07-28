@@ -1,7 +1,7 @@
 [project]
 name = "web-search-mcp"
 version = "0.1.0"
-description = "MCP wrapper exposing Anthropic's web_search tool via a personal API key"
+description = "MCP wrapper exposing web search via a Docker-isolated Claude Code CLI logged into a personal Pro subscription"
 requires-python = ">=3.11"
 dependencies = [
     "fastmcp>=2.0",

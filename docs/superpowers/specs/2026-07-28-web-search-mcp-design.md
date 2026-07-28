@@ -67,6 +67,11 @@ Still no automated test suite — the wrapper's only real logic is "run this sub
 3. `gridctl reload` / `gridctl status` after wiring into `stack.yaml`.
 4. Call `web-search__web_search` for a real query from a live Claude Code session.
 
+## Operational assumptions
+
+- **Calls are serial, not concurrent.** Every `web_search` call runs `docker run -v claude-pro-home:/root ...`, mounting the same credential volume read-write. Two calls running at once would both mount it simultaneously, risking lock contention or corruption of the OAuth session the whole tool depends on. This design assumes gridctl dispatches calls to this local-process MCP server one at a time, which matches its actual behavior — but nothing in `server.py` itself enforces that; it's a property of the caller, not the wrapper.
+- **Usage bills against Bart's personal Pro quota.** Every query spends included usage from Bart's personal claude.ai Pro subscription — it isn't unmetered and isn't billed to any company account. There's no rate limiter in this project (see Out of scope), so heavy or looping use could drain his personal quota.
+
 ## Out of scope
 
 - No support for multiple search-provider backends — this wrapper is specifically about routing through Bart's Pro subscription via Claude Code CLI.
