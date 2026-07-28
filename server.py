@@ -1,47 +1,44 @@
-import os
+import json
+import subprocess
 
-import anthropic
 from fastmcp import FastMCP
 
 mcp = FastMCP("web-search")
 
-MODEL = os.environ.get("WEB_SEARCH_MODEL", "claude-haiku-4-5-20251001")
-
-
-def _format_response(response) -> str:
-    text_parts = []
-    sources = []
-    for block in response.content:
-        if block.type != "text":
-            continue
-        text_parts.append(block.text)
-        for citation in getattr(block, "citations", None) or []:
-            url = getattr(citation, "url", None)
-            title = getattr(citation, "title", None)
-            if url:
-                sources.append(f"- [{title or url}]({url})")
-
-    answer = "\n".join(text_parts).strip()
-    if not sources:
-        return answer
-
-    unique_sources = list(dict.fromkeys(sources))
-    return f"{answer}\n\nSources:\n" + "\n".join(unique_sources)
+DOCKER_IMAGE = "web-search-claude:latest"
+DOCKER_VOLUME = "claude-pro-home"
 
 
 def _web_search_impl(query: str) -> str:
     try:
-        client = anthropic.Anthropic()
-        response = client.messages.create(
-            model=MODEL,
-            max_tokens=1024,
-            tools=[{"type": "web_search_20250305", "name": "web_search"}],
-            messages=[{"role": "user", "content": query}],
+        proc = subprocess.run(
+            [
+                "docker", "run", "--rm",
+                "-v", f"{DOCKER_VOLUME}:/root",
+                DOCKER_IMAGE,
+                "-p", query,
+                "--output-format", "json",
+                "--allowedTools", "WebSearch",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
         )
-    except anthropic.AnthropicError as exc:
-        return f"web search failed ({type(exc).__name__}): {exc}"
+    except subprocess.TimeoutExpired:
+        return "web search failed: docker run timed out after 120s"
 
-    return _format_response(response)
+    if proc.returncode != 0:
+        return f"web search failed: docker run exited {proc.returncode}: {proc.stderr.strip()}"
+
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return f"web search failed: could not parse CLI output: {proc.stdout[:500]!r}"
+
+    if payload.get("is_error"):
+        return f"web search failed: {payload.get('result', 'unknown error from Claude Code CLI')}"
+
+    return payload.get("result", "web search failed: no result field in CLI output")
 
 
 @mcp.tool()
