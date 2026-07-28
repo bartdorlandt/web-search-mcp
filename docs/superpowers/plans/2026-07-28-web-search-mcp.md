@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Single MCP tool: `web_search(query: str) -> str`. No multi-provider support, no caching/rate limiting, no configurable result count or domain filtering (all explicitly out of scope per spec).
-- Model: `claude-haiku-4-5` by default, overridable via the `WEB_SEARCH_MODEL` env var — no hardcoded model string outside that one default.
+- Model: `claude-haiku-4-5-20251001` by default, overridable via the `WEB_SEARCH_MODEL` env var — no hardcoded model string outside that one default.
 - Credentials: the personal Anthropic key is read from the `ANTHROPIC_API_KEY` env var at runtime, sourced via gridctl's `${var:ANTHROPIC_API_KEY_PERSONAL}` in `stack.yaml`. The raw key must never appear in any file in this plan.
 - No automated test suite. Every verification step in this plan is a real, runnable command against the actual dependency (Anthropic API or gridctl) — not a mocked unit test.
 - Project lives at `~/git/second-brain/web-search-mcp/`, its own git repo (already initialized, with the design spec as its first commit). Do not touch the vault repo (`~/git/second-brain/second-brain/`) for any file in this plan.
@@ -91,7 +91,7 @@ from fastmcp import FastMCP
 
 mcp = FastMCP("web-search")
 
-MODEL = os.environ.get("WEB_SEARCH_MODEL", "claude-haiku-4-5")
+MODEL = os.environ.get("WEB_SEARCH_MODEL", "claude-haiku-4-5-20251001")
 
 
 def _format_response(response) -> str:
@@ -188,7 +188,7 @@ Append to the `mcp-servers:` list in `/Users/bart.dorlandt/git/second-brain/stac
     transport: stdio
     env:
       ANTHROPIC_API_KEY: "${var:ANTHROPIC_API_KEY_PERSONAL}"
-      WEB_SEARCH_MODEL: "claude-haiku-4-5"
+      WEB_SEARCH_MODEL: "claude-haiku-4-5-20251001"
 ```
 
 - [ ] **Step 2: Reload the stack**

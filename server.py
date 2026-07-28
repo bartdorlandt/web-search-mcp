@@ -5,7 +5,7 @@ from fastmcp import FastMCP
 
 mcp = FastMCP("web-search")
 
-MODEL = os.environ.get("WEB_SEARCH_MODEL", "claude-haiku-4-5")
+MODEL = os.environ.get("WEB_SEARCH_MODEL", "claude-haiku-4-5-20251001")
 
 
 def _format_response(response) -> str:

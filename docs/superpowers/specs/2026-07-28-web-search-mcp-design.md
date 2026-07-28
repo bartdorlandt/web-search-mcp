@@ -20,7 +20,7 @@ Claude Code (via Synapse) ──tool call──▶ gridctl gateway ──stdio�
 
 - **`pyproject.toml`** — dependencies: `fastmcp`, `anthropic`.
 - **`server.py`** — one `@mcp.tool` function `web_search(query: str) -> str`:
-  1. Reads `ANTHROPIC_API_KEY` and `WEB_SEARCH_MODEL` (default `claude-haiku-4-5`) from the environment.
+  1. Reads `ANTHROPIC_API_KEY` and `WEB_SEARCH_MODEL` (default `claude-haiku-4-5-20251001`) from the environment.
   2. Makes a single Messages API call: one user turn containing `query`, `tools=[{"type": "web_search_20250305", "name": "web_search"}]`.
   3. Concatenates the response's text blocks into the answer body.
   4. Collects citation URLs from any `web_search_tool_result`/citation blocks and appends them as a `Sources:` list.
@@ -32,7 +32,7 @@ Claude Code (via Synapse) ──tool call──▶ gridctl gateway ──stdio�
     transport: stdio
     env:
       ANTHROPIC_API_KEY: "${var:ANTHROPIC_API_KEY_PERSONAL}"
-      WEB_SEARCH_MODEL: "claude-haiku-4-5"
+      WEB_SEARCH_MODEL: "claude-haiku-4-5-20251001"
   ```
 
 ## Credentials
