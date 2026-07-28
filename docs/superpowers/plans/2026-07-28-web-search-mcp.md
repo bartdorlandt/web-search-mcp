@@ -49,6 +49,7 @@ dependencies = [
 __pycache__/
 *.pyc
 uv.lock
+.superpowers/
 ```
 
 - [ ] **Step 3: Install dependencies**
